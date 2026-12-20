@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가위바위보 RET-98</title>
+<style>
+*{box-sizing:border-box;image-rendering:pixelated}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:14px;background:#140d18;color:#fff3fa;font-family:"DungGeunMo","GalMuri11","Courier New",monospace}
+.cabinet{width:100%;max-width:440px;background:#2a1830;border:4px solid #f7b2d9;box-shadow:0 0 0 4px #140d18,0 10px 0 #5b2c52;padding:12px}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#4b2248;border:2px solid #f7b2d9;padding:6px 10px;font-size:13px;margin-bottom:10px}
+.stage-box{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border:3px solid #ffd6ec;background:url('./bg.jpg.PNG') center/cover no-repeat}
+.stage-box:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(16,6,20,.24) 3px 4px),radial-gradient(circle,transparent 60%,rgba(15,5,18,.45) 100%)}
+#art{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block}
+.hud{margin-top:10px;background:#1b0f21;border:3px solid #f7b2d9;padding:10px;text-align:center}
+.status{font-size:14px;line-height:1.5;color:#ffe8f4}
+.hint{font-size:11px;color:#ff9ec7;min-height:16px;margin-top:4px}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+button{padding:13px 6px;font-family:inherit;font-size:16px;font-weight:700;color:#240c22;background:#ffc2e2;border:3px solid #fff0f8;box-shadow:0 4px 0 #8a3f72;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3f72}
+.reset{margin-top:10px;width:100%;padding:9px;font-size:13px;background:#3d1d3b;color:#ffd6ec;border:2px solid #d47ab0;box-shadow:0 3px 0 #1b0c1a}
+</style>
+</head>
+<body>
+<div class="cabinet">
+<div class="topbar"><span>★ RPS-98</span><span id="stageBadge">LV 1/4</span></div>
+<div class="stage-box"><img id="art" src="./IMG_6067%202.PNG" alt="캐릭터"></div>
+<div class="hud">
+<div class="status" id="status">가위 · 바위 · 보 중 하나를 선택해!</div>
+<div class="hint" id="hint"></div>
+<div class="btns">
+<button onclick="play('scissors')">가위</button>
+<button onclick="play('rock')">바위</button>
+<button onclick="play('paper')">보</button>
+</div>
+<button class="reset" onclick="resetGame()">RESET</button>
+</div></div>
+<script>
+/* 각 단계: 첫 이미지는 당황한 표정, 두 번째 이미지는 무표정 */
+const STAGES = [
+  {normal:'./IMG_6067%202.PNG'},
+  {surprised:'./IMG_6068%202.PNG',normal:'./IMG_6069%202.PNG'},
+  {surprised:'./IMG_6070%202.PNG',normal:'./IMG_6071%202.PNG'},
+  {surprised:'./IMG_6072%202.PNG',normal:'./IMG_6073%202.PNG'}
+];
+const CHOICES=['rock','paper','scissors'];
+const LABEL={rock:'바위',paper:'보',scissors:'가위'};
+let stage=0, expressionTimer=null;
+const artEl=document.getElementById('art');
+const statusEl=document.getElementById('status');
+const hintEl=document.getElementById('hint');
+const badgeEl=document.getElementById('stageBadge');
+
+function setImage(src){
+  artEl.onerror=()=>{hintEl.textContent=`이미지 못 불러옴: ${src}`;};
+  artEl.src=src;
+}
+function showNormal(){
+  setImage(STAGES[stage].normal);
+  badgeEl.textContent=`LV ${stage+1}/4`;
+}
+function showSurprisedThenNormal(){
+  const current=STAGES[stage];
+  clearTimeout(expressionTimer);
+  if(!current.surprised){showNormal();return;}
+  setImage(current.surprised);
+  badgeEl.textContent=`LV ${stage+1}/4`;
+  expressionTimer=setTimeout(()=>setImage(current.normal),1000);
+}
+function play(user){
+  const cpu=CHOICES[Math.floor(Math.random()*3)];
+  let result='무승부!';
+  if((user==='rock'&&cpu==='scissors')||(user==='paper'&&cpu==='rock')||(user==='scissors'&&cpu==='paper')){
+    stage=Math.min(STAGES.length-1,stage+1);
+    result=stage===STAGES.length-1?'WIN! 최고 단계 도달!':'WIN! 다음 단계';
+    statusEl.textContent=`나 ${LABEL[user]} vs 상대 ${LABEL[cpu]} → ${result}`;
+    hintEl.textContent='';
+    showSurprisedThenNormal();
+  }else if(user!==cpu){
+    stage=Math.max(0,stage-1);
+    result='LOSE! 이전 단계';
+    statusEl.textContent=`나 ${LABEL[user]} vs 상대 ${LABEL[cpu]} → ${result}`;
+    hintEl.textContent='';
+    showNormal();
+  }else{
+    statusEl.textContent=`나 ${LABEL[user]} vs 상대 ${LABEL[cpu]} → ${result}`;
+    hintEl.textContent='';
+    showNormal();
+  }
+}
+function resetGame(){
+  clearTimeout(expressionTimer);
+  stage=0;showNormal();
+  statusEl.textContent='초기화 완료! 다시 시작해 봐';
+  hintEl.textContent='';
+}
+showNormal();
+</script>
+</body>
+</html>
