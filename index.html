@@ -7,12 +7,12 @@
 <style>
 *{box-sizing:border-box}
 :root{--pink:#e79aaa;--wine:#7e4258;--pale:#ffeaf0}
-html,body{margin:0;min-height:100%;background:#211c24;color:#fff}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"MS PGothic","Malgun Gothic",sans-serif}
+html,body{margin:0;min-height:100%;color:#fff}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"MS PGothic","Malgun Gothic",sans-serif;background:linear-gradient(#211c2433,#211c2455),url('./bedroom_bg.jpeg') center/cover fixed no-repeat;background-color:#211c24}
 .outer{width:min(100%,760px)}
 .game{
  width:100%;aspect-ratio:4/3;position:relative;overflow:hidden;
- background-color:#51404a;background-image:url('./bedroom_bg.jpeg'),url('./bg.jpg.PNG');background-position:center center;background-size:cover;background-repeat:no-repeat;
+ background-color:#51404a;background-image:linear-gradient(#3b263022,#3b263022),url('./bedroom_bg.jpeg');background-position:center center;background-size:cover;background-repeat:no-repeat;
  border:5px solid #d8d3d0;outline:1px solid #777;
  box-shadow:0 0 0 2px #17151a,0 15px 45px #000a;
 }
@@ -29,6 +29,7 @@ body{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
  position:absolute;z-index:1;bottom:0;left:50%;transform:translateX(-50%) scale(1.12);
  transform-origin:center bottom;
  height:100%;width:100%;object-fit:contain;object-position:center bottom;
+ transform:translateX(-50%) scale(1.48);
  filter:drop-shadow(0 2px 2px #0003);
 }
 .scene-tag{
@@ -72,7 +73,7 @@ button:active{transform:translateY(1px);box-shadow:inset 0 1px #fff9,0 1px 0 #54
  .dialogue{left:2.5%;right:2.5%;bottom:2.5%;min-height:29%;padding:20px 8px 6px}
  .controls{gap:5px;margin-top:4px}
  button{min-width:49px;padding:4px 8px}
- #art{height:100%;width:100%;transform:translateX(-50%) scale(1.12)}
+ #art{height:100%;width:100%;transform:translateX(-50%) scale(1.48)}
 }
 </style>
 </head>
@@ -114,7 +115,7 @@ function normal(){image(STAGES[stage].normal);document.getElementById('stageBadg
 function surprised(){
  clearTimeout(expressionTimer);
  const s=STAGES[stage];normal();
- if(s.surprised){image(s.surprised);expressionTimer=setTimeout(()=>image(s.normal),1000)}
+ if(s.surprised){image(s.surprised);expressionTimer=setTimeout(()=>image(s.normal),2200)}
 }
 function play(user){
  const cpu=CHOICES[Math.floor(Math.random()*3)];
