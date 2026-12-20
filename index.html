@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가위바위보 RETRO VISUAL</title>
+<style>
+*{box-sizing:border-box}
+:root{--pink:#e79aaa;--wine:#7e4258;--pale:#ffeaf0}
+html,body{margin:0;min-height:100%;background:#211c24;color:#fff}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"MS PGothic","Malgun Gothic",sans-serif}
+.outer{width:min(100%,760px)}
+.game{
+ width:100%;aspect-ratio:4/3;position:relative;overflow:hidden;
+ background:#51404a url('./bedroom_bg.jpeg') center center/cover no-repeat;
+ border:5px solid #d8d3d0;outline:1px solid #777;
+ box-shadow:0 0 0 2px #17151a,0 15px 45px #000a;
+}
+.topbar{
+ position:absolute;z-index:5;left:0;right:0;top:0;height:25px;
+ display:flex;align-items:center;justify-content:space-between;padding:0 8px;
+ color:#29232b;font-size:11px;font-weight:bold;
+ background:linear-gradient(#fff,#c9d8ed 45%,#8aa5c8);
+ border-bottom:1px solid #536c8c;text-shadow:0 1px #fff;
+}
+.window-controls{letter-spacing:4px;color:#364d6d}
+.scene-shade{position:absolute;inset:25px 0 0;background:linear-gradient(180deg,#0001 45%,#24151c55 100%)}
+#art{
+ position:absolute;z-index:1;bottom:0;left:50%;transform:translateX(-50%);
+ height:88%;width:88%;object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(0 2px 2px #0003);
+}
+.scene-tag{
+ position:absolute;z-index:3;top:34px;left:10px;padding:3px 7px;
+ color:#fff;background:#542b42b8;border:1px solid #f6c1d0;
+ font-size:10px;letter-spacing:1px;
+}
+.dialogue{
+ position:absolute;z-index:4;left:3%;right:3%;bottom:3%;min-height:26%;
+ padding:23px 12px 9px;
+ background:linear-gradient(110deg,rgba(25,20,29,.88),rgba(49,27,42,.83));
+ border:2px solid #e7a1b7;box-shadow:inset 0 0 0 1px #fff5,0 2px 7px #0008;
+}
+.dialogue:before{
+ content:"";position:absolute;inset:3px;border:1px solid #f6c5d3;pointer-events:none;
+}
+.nameplate{
+ position:absolute;left:8px;top:-13px;min-width:66px;text-align:center;
+ padding:3px 12px;color:#fff;background:linear-gradient(#e9a0b7,#a94e75);
+ border:1px solid #ffd5e0;box-shadow:0 1px 3px #0008;font-size:11px;font-weight:bold;
+}
+.hearts{position:absolute;right:9px;top:-14px;color:#ff9eb9;text-shadow:0 1px 3px #000;font-size:17px;letter-spacing:3px}
+#status{font-size:clamp(11px,2.1vw,16px);line-height:1.5;min-height:22px;text-shadow:1px 1px 2px #000}
+#hint{font-size:clamp(9px,1.5vw,11px);color:#f5b7c9;min-height:14px;margin-top:1px}
+.controls{display:flex;gap:7px;justify-content:flex-end;margin-top:6px}
+button{
+ min-width:58px;padding:5px 12px;color:#fff;font-weight:bold;font-size:clamp(10px,1.7vw,13px);
+ background:linear-gradient(#f2b5c8,#b65d82);border:1px solid #ffd9e3;
+ box-shadow:inset 0 1px #fff9,0 2px 0 #54263d;border-radius:2px;
+ text-shadow:1px 1px #74394f;cursor:pointer;touch-action:manipulation
+}
+button:active{transform:translateY(1px);box-shadow:inset 0 1px #fff9,0 1px 0 #54263d}
+.reset{
+ position:absolute;z-index:5;right:8px;top:34px;min-width:0;padding:4px 7px;
+ font-size:9px;background:linear-gradient(#eee,#aeb7c7);color:#303747;text-shadow:none;
+ border-color:#fff;box-shadow:0 1px 2px #0008
+}
+@media(max-width:500px){
+ body{padding:7px}
+ .game{border-width:3px}
+ .dialogue{left:2.5%;right:2.5%;bottom:2.5%;min-height:29%;padding:20px 8px 6px}
+ .controls{gap:5px;margin-top:4px}
+ button{min-width:49px;padding:4px 8px}
+ #art{height:86%;width:96%}
+}
+</style>
+</head>
+<body>
+<div class="outer">
+ <main class="game">
+  <div class="topbar"><span>가위바위보 RETRO GAME - Pink Room</span><span class="window-controls">━ □ ×</span></div>
+  <div class="scene-shade"></div>
+  <div class="scene-tag" id="stageBadge">STAGE 01 / 04</div>
+  <img id="art" src="./IMG_6067%202.PNG" alt="캐릭터">
+  <button class="reset" onclick="resetGame()">RESTART</button>
+  <section class="dialogue">
+   <div class="nameplate">상대</div><div class="hearts">♥ ♥</div>
+   <div id="status">……가위바위보, 시작할까?</div>
+   <div id="hint">원하는 손 모양을 선택해 주세요.</div>
+   <div class="controls">
+    <button onclick="play('scissors')">가위</button>
+    <button onclick="play('rock')">바위</button>
+    <button onclick="play('paper')">보</button>
+   </div>
+  </section>
+ </main>
+</div>
+<script>
+const STAGES=[
+ {normal:'./IMG_6067%202.PNG'},
+ {surprised:'./IMG_6068%202.PNG',normal:'./IMG_6069%202.PNG'},
+ {surprised:'./IMG_6070%202.PNG',normal:'./IMG_6071%202.PNG'},
+ {surprised:'./IMG_6072%202.PNG',normal:'./IMG_6073%202.PNG'}
+];
+const CHOICES=['rock','paper','scissors'];
+const LABEL={rock:'바위',paper:'보',scissors:'가위'};
+let stage=0,expressionTimer=null;
+const art=document.getElementById('art');
+const statusBox=document.getElementById('status');
+const hint=document.getElementById('hint');
+function image(src){art.onerror=()=>{hint.textContent='캐릭터 이미지를 찾을 수 없습니다.'};art.src=src}
+function normal(){image(STAGES[stage].normal);document.getElementById('stageBadge').textContent=`STAGE ${String(stage+1).padStart(2,'0')} / 04`}
+function surprised(){
+ clearTimeout(expressionTimer);
+ const s=STAGES[stage];normal();
+ if(s.surprised){image(s.surprised);expressionTimer=setTimeout(()=>image(s.normal),1000)}
+}
+function play(user){
+ const cpu=CHOICES[Math.floor(Math.random()*3)];
+ if((user==='rock'&&cpu==='scissors')||(user==='paper'&&cpu==='rock')||(user==='scissors'&&cpu==='paper')){
+  stage=Math.min(3,stage+1);normal();surprised();
+  statusBox.textContent=`「${LABEL[user]}」와 「${LABEL[cpu]}」……내가 졌네.`;
+  hint.textContent=stage===3?'……대단해. 네가 이겼어.':'잠깐 당황한 듯하다가, 다시 표정을 가다듬는다.';
+ }else if(user!==cpu){
+  stage=Math.max(0,stage-1);normal();
+  statusBox.textContent=`「${LABEL[user]}」와 「${LABEL[cpu]}」……네가 졌어.`;
+  hint.textContent='다시 한 번 해 볼래?';
+ }else{
+  normal();statusBox.textContent=`「${LABEL[user]}」와 「${LABEL[cpu]}」……비겼네.`;
+  hint.textContent='승부는 아직 끝나지 않았어.';
+ }
+}
+function resetGame(){
+ clearTimeout(expressionTimer);stage=0;normal();
+ statusBox.textContent='……처음부터 다시 시작할까?';
+ hint.textContent='가위 · 바위 · 보 중 하나를 선택해 주세요.';
+}
+normal();
+</script>
+</body>
+</html>
